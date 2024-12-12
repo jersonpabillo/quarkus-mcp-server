@@ -9,8 +9,15 @@ import java.lang.annotation.Target;
 /**
  * Annotates a business method of a CDI bean as an exposed prompt template.
  * <p>
- * The method return type must be one of the following list: {@code PromptMessage}, {@code List<PromptMessage>},
- * {@code Uni<PromptMessage>} or {@code Uni<List<PromptMessage>>}.
+ * The method return type must be one of the following list:
+ * <ul>
+ * <li>{@code PromptResponse}</li>
+ * <li>{@code PromptMessage}</li>
+ * <li>{@code List<PromptMessage>}</li>
+ * <li>{@code Uni<PromptResponse>}</li>
+ * <li>{@code Uni<PromptMessage>}</li>
+ * <li>{@code Uni<List<PromptMessage>>}</li>
+ * </ul>
  */
 @Retention(RUNTIME)
 @Target(METHOD)
