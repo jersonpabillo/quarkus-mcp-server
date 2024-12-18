@@ -7,7 +7,7 @@ h|[.header-title]##Configuration property##
 h|Type
 h|Default
 
-a|icon:lock[title=Fixed at build time] [[quarkus-mcp-server_quarkus-mcp-server-root-path]] [.property-path]##link:#quarkus-mcp-server_quarkus-mcp-server-root-path[`quarkus.mcp-server.root-path`]##
+a|icon:lock[title=Fixed at build time] [[quarkus-mcp-server_quarkus-mcp-server-root-path]] [.property-path]##link:#quarkus-mcp-server_quarkus-mcp-server-root-path[`quarkus.mcp.server.root-path`]##
 
 [.description]
 --
@@ -24,7 +24,7 @@ endif::add-copy-button-to-env-var[]
 |string
 |`/mcp`
 
-a|icon:lock[title=Fixed at build time] [[quarkus-mcp-server_quarkus-mcp-server-server-info-name]] [.property-path]##link:#quarkus-mcp-server_quarkus-mcp-server-server-info-name[`quarkus.mcp-server.server-info.name`]##
+a| [[quarkus-mcp-server_quarkus-mcp-server-server-info-name]] [.property-path]##link:#quarkus-mcp-server_quarkus-mcp-server-server-info-name[`quarkus.mcp.server.server-info.name`]##
 
 [.description]
 --
@@ -43,7 +43,7 @@ endif::add-copy-button-to-env-var[]
 |string
 |
 
-a|icon:lock[title=Fixed at build time] [[quarkus-mcp-server_quarkus-mcp-server-server-info-version]] [.property-path]##link:#quarkus-mcp-server_quarkus-mcp-server-server-info-version[`quarkus.mcp-server.server-info.version`]##
+a| [[quarkus-mcp-server_quarkus-mcp-server-server-info-version]] [.property-path]##link:#quarkus-mcp-server_quarkus-mcp-server-server-info-version[`quarkus.mcp.server.server-info.version`]##
 
 [.description]
 --
@@ -61,6 +61,40 @@ endif::add-copy-button-to-env-var[]
 --
 |string
 |
+
+a| [[quarkus-mcp-server_quarkus-mcp-server-traffic-logging-enabled]] [.property-path]##link:#quarkus-mcp-server_quarkus-mcp-server-traffic-logging-enabled[`quarkus.mcp.server.traffic-logging.enabled`]##
+
+[.description]
+--
+If set to true then JSON messages received/sent are logged if the `DEBUG` level is enabled for the logger `io.quarkus.mcp.server.traffic`.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_MCP_SERVER_TRAFFIC_LOGGING_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_MCP_SERVER_TRAFFIC_LOGGING_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`false`
+
+a| [[quarkus-mcp-server_quarkus-mcp-server-traffic-logging-text-limit]] [.property-path]##link:#quarkus-mcp-server_quarkus-mcp-server-traffic-logging-text-limit[`quarkus.mcp.server.traffic-logging.text-limit`]##
+
+[.description]
+--
+The number of characters of a text message which will be logged if traffic logging is enabled.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_MCP_SERVER_TRAFFIC_LOGGING_TEXT_LIMIT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_MCP_SERVER_TRAFFIC_LOGGING_TEXT_LIMIT+++`
+endif::add-copy-button-to-env-var[]
+--
+|int
+|`100`
 
 |===
 
