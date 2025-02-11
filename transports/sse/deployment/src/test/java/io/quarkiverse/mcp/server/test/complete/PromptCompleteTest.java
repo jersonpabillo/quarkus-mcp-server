@@ -2,12 +2,16 @@ package io.quarkiverse.mcp.server.test.complete;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.net.URISyntaxException;
+
+import jakarta.inject.Inject;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
+import io.quarkiverse.mcp.server.PromptCompletionManager;
 import io.quarkiverse.mcp.server.test.McpServerTest;
 import io.quarkus.test.QuarkusUnitTest;
 import io.vertx.core.json.JsonArray;
@@ -19,6 +23,9 @@ public class PromptCompleteTest extends McpServerTest {
     static final QuarkusUnitTest config = defaultConfig()
             .withApplicationRoot(
                     root -> root.addClasses(MyPrompts.class));
+
+    @Inject
+    PromptCompletionManager manager;
 
     @Test
     public void testCompletion() throws URISyntaxException {
@@ -58,5 +65,8 @@ public class PromptCompleteTest extends McpServerTest {
         values = completeResult.getJsonObject("completion").getJsonArray("values");
         assertEquals(1, values.size());
         assertEquals("_foo", values.getString(0));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> manager.newCompletion("foo").setArgumentName("suffix").setHandler(args -> null).register());
     }
 }
