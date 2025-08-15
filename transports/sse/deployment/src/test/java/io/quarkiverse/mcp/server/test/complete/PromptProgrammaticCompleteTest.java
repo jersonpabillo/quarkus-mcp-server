@@ -1,7 +1,6 @@
 package io.quarkiverse.mcp.server.test.complete;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
@@ -22,8 +21,6 @@ import io.quarkiverse.mcp.server.test.McpAssured;
 import io.quarkiverse.mcp.server.test.McpAssured.McpSseTestClient;
 import io.quarkiverse.mcp.server.test.McpServerTest;
 import io.quarkus.test.QuarkusUnitTest;
-import io.vertx.core.json.JsonArray;
-import io.vertx.core.json.JsonObject;
 
 public class PromptProgrammaticCompleteTest extends McpServerTest {
 
@@ -58,41 +55,19 @@ public class PromptProgrammaticCompleteTest extends McpServerTest {
                         List.of(), 0, false))
                 .register());
 
-        JsonObject completeMessage = client.newRequest("completion/complete")
-                .put("params", new JsonObject()
-                        .put("ref", new JsonObject()
-                                .put("type", "ref/prompt")
-                                .put("name", "foo"))
-                        .put("argument", new JsonObject()
-                                .put("name", "name")
-                                .put("value", "Vo")));
-        client.sendAndForget(completeMessage);
-
-        JsonObject completeResponse = client.waitForResponse(completeMessage);
-
-        JsonObject completeResult = completeResponse.getJsonObject("result");
-        assertNotNull(completeResult);
-        JsonArray values = completeResult.getJsonObject("completion").getJsonArray("values");
-        assertEquals(1, values.size());
-        assertEquals("Vojtik", values.getString(0));
-
-        completeMessage = client.newRequest("completion/complete")
-                .put("params", new JsonObject()
-                        .put("ref", new JsonObject()
-                                .put("type", "ref/prompt")
-                                .put("name", "foo"))
-                        .put("argument", new JsonObject()
-                                .put("name", "suffix")
-                                .put("value", "Vo")));
-        client.sendAndForget(completeMessage);
-
-        completeResponse = client.waitForResponse(completeMessage);
-
-        completeResult = completeResponse.getJsonObject("result");
-        assertNotNull(completeResult);
-        values = completeResult.getJsonObject("completion").getJsonArray("values");
-        assertEquals(1, values.size());
-        assertEquals("_foo", values.getString(0));
+        client.when()
+                .promptComplete("foo", "name", "Vo", completionResponse -> {
+                    assertEquals(1, completionResponse.values().size());
+                    assertEquals("Vojtik", completionResponse.values().get(0));
+                })
+                .promptComplete("foo")
+                .withArgument("suffix", "Vo")
+                .withAssert(completionResponse -> {
+                    assertEquals(1, completionResponse.values().size());
+                    assertEquals("_foo", completionResponse.values().get(0));
+                })
+                .send()
+                .thenAssertResults();
 
         assertThrows(IllegalArgumentException.class,
                 () -> manager.newCompletion("foo").setArgumentName("suffix").setHandler(args -> null).register());
