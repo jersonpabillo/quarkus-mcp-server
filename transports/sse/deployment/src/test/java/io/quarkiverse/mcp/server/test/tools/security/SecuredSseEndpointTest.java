@@ -37,17 +37,13 @@ public class SecuredSseEndpointTest extends McpServerTest {
 
     @Test
     public void testSseEndpoint() throws InterruptedException, ExecutionException, TimeoutException {
-        try {
-            McpSseTestClient client = McpAssured.newSseClient()
-                    .setExpectSseConnectionFailure()
-                    .build()
-                    .connect();
-            assertFalse(client.isConnected());
-        } catch (IllegalStateException expected) {
-            // 401 status during SSE connection
-        }
-
         McpSseTestClient client = McpAssured.newSseClient()
+                .setExpectSseConnectionFailure()
+                .build()
+                .connect();
+        assertFalse(client.isConnected());
+
+        client = McpAssured.newSseClient()
                 .setBasicAuth("bob", "bob")
                 .build()
                 .connect();
