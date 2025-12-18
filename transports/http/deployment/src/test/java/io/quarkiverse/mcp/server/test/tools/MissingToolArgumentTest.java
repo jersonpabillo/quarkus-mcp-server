@@ -1,11 +1,11 @@
 package io.quarkiverse.mcp.server.test.tools;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
-import io.quarkiverse.mcp.server.JsonRpcErrorCodes;
 import io.quarkiverse.mcp.server.test.Checks;
 import io.quarkiverse.mcp.server.test.FooService;
 import io.quarkiverse.mcp.server.test.McpAssured;
@@ -25,12 +25,10 @@ public class MissingToolArgumentTest extends McpServerTest {
     public void testError() {
         McpSseTestClient client = McpAssured.newConnectedSseClient();
         client.when()
-                .toolsCall("bravo")
-                .withErrorAssert(e -> {
-                    assertEquals(JsonRpcErrorCodes.INVALID_PARAMS, e.code());
-                    assertEquals("Missing required argument: price", e.message());
+                .toolsCall("bravo", toolResponse -> {
+                    assertTrue(toolResponse.isError());
+                    assertEquals("Missing required argument: price", toolResponse.content().get(0).asText().text());
                 })
-                .send()
                 .thenAssertResults();
     }
 
