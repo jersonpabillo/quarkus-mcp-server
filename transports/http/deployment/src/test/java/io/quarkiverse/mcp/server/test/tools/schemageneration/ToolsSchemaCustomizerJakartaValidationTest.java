@@ -8,6 +8,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -29,7 +30,7 @@ import io.vertx.core.json.JsonObject;
 public class ToolsSchemaCustomizerJakartaValidationTest extends McpServerTest {
 
     @RegisterExtension
-    static final QuarkusUnitTest config = defaultConfig()
+    static final QuarkusUnitTest config = defaultConfig(2000)
             .overrideRuntimeConfigKey("quarkus.mcp.server.schema-generator.jakarta-validation.enabled", "true")
             .withApplicationRoot(
                     root -> root.addClasses(MyToolWithJakartaValidationAnnotatedType.class));
@@ -41,35 +42,42 @@ public class ToolsSchemaCustomizerJakartaValidationTest extends McpServerTest {
                 .connect();
 
         client.when().toolsList(page -> {
-            assertEquals(2, page.tools().size());
+            assertEquals(3, page.tools().size());
             ToolInfo addProducts = page.findByName("add-products");
-            JsonObject schema = addProducts.inputSchema();
-            assertHasPropertyWithNameTypeDescription(schema, "products", "array");
-            assertHasPropertyCount(schema, 1);
-            assertHasRequiredProperties(schema, Set.of("products"));
-            JsonObject properties = getProperties(schema);
+            JsonObject addProductsSchema = addProducts.inputSchema();
+            assertHasPropertyWithNameTypeDescription(addProductsSchema, "products", "array");
+            assertHasPropertyCount(addProductsSchema, 1);
+            assertHasRequiredProperties(addProductsSchema, Set.of("products"));
+            JsonObject properties = getProperties(addProductsSchema);
             JsonObject productsProperty = properties.getJsonObject("products");
-            JsonObject productType = productsProperty.getJsonObject("items");
-            assertNotNull(productType);
-            assertEquals("object", productType.getString("type"));
-            assertHasRequiredProperties(productType, Set.of("id", "name", "price"));
-            assertHasPropertyWithNameTypeDescription(productType, "id", "string");
-            assertPropertyHasMinimumLength(productType, "id", 1);
-            assertPropertyHasPattern(productType, "id", "P\\d+");
-            assertHasPropertyWithNameTypeDescription(productType, "name", "string");
-            assertPropertyHasMinimumLength(productType, "name", 1);
-            assertHasPropertyWithNameTypeDescription(productType, "description", "string");
-            assertHasPropertyWithNameTypeDescription(productType, "price", "number");
-            assertPropertyHasMinimum(productType, "price", 0);
-            assertHasPropertyCount(productType, 4);
+            assertProductType(productsProperty.getJsonObject("items"));
 
             ToolInfo noPojo = page.findByName("noPojo");
             JsonObject noPojoSchema = noPojo.inputSchema();
             assertPropertyHasMinimum(noPojoSchema, "age", 1);
+
+            ToolInfo addProduct = page.findByName("addProduct");
+            JsonObject addProductSchema = addProduct.inputSchema();
+            assertProductType(getProperties(addProductSchema).getJsonObject("product"));
         }).thenAssertResults();
     }
 
-    private void assertHasPropertyWithNameTypeDescription(JsonObject typeObject, String name, String expectedType) {
+    private static void assertProductType(JsonObject productType) {
+        assertNotNull(productType);
+        assertEquals("object", productType.getString("type"));
+        assertHasRequiredProperties(productType, Set.of("id", "name", "price"));
+        assertHasPropertyWithNameTypeDescription(productType, "id", "string");
+        assertPropertyHasMinimumLength(productType, "id", 1);
+        assertPropertyHasPattern(productType, "id", "P\\d+");
+        assertHasPropertyWithNameTypeDescription(productType, "name", "string");
+        assertPropertyHasMinimumLength(productType, "name", 1);
+        assertHasPropertyWithNameTypeDescription(productType, "description", "string");
+        assertHasPropertyWithNameTypeDescription(productType, "price", "number");
+        assertPropertyHasMinimum(productType, "price", 0);
+        assertHasPropertyCount(productType, 4);
+    }
+
+    private static void assertHasPropertyWithNameTypeDescription(JsonObject typeObject, String name, String expectedType) {
         JsonObject properties = getProperties(typeObject);
         assertNotNull(properties);
         JsonObject property = properties.getJsonObject(name);
@@ -77,32 +85,32 @@ public class ToolsSchemaCustomizerJakartaValidationTest extends McpServerTest {
         assertEquals(expectedType, property.getString("type"));
     }
 
-    private void assertPropertyHasMinimumLength(JsonObject typeObject, String name, int expectedMinimumLength) {
+    private static void assertPropertyHasMinimumLength(JsonObject typeObject, String name, int expectedMinimumLength) {
         JsonObject properties = getProperties(typeObject);
         JsonObject property = properties.getJsonObject(name);
         assertEquals(expectedMinimumLength, property.getInteger("minLength"));
     }
 
-    private void assertPropertyHasMinimum(JsonObject typeObject, String name, int expectedMinimum) {
+    private static void assertPropertyHasMinimum(JsonObject typeObject, String name, int expectedMinimum) {
         JsonObject properties = getProperties(typeObject);
         JsonObject property = properties.getJsonObject(name);
         assertEquals(expectedMinimum, property.getInteger("minimum"));
     }
 
-    private void assertPropertyHasPattern(JsonObject typeObject, String name, String expectedPattern) {
+    private static void assertPropertyHasPattern(JsonObject typeObject, String name, String expectedPattern) {
         JsonObject properties = getProperties(typeObject);
         JsonObject property = properties.getJsonObject(name);
         assertEquals(expectedPattern, property.getString("pattern"));
     }
 
-    private void assertHasPropertyCount(JsonObject typeObject, int expectedNumberOfProperties) {
+    private static void assertHasPropertyCount(JsonObject typeObject, int expectedNumberOfProperties) {
         JsonObject properties = getProperties(typeObject);
         assertNotNull(properties);
         assertEquals(expectedNumberOfProperties, properties.size());
     }
 
     @SuppressWarnings("unchecked")
-    private void assertHasRequiredProperties(JsonObject typeObject, Set<String> expectedRequireProperties) {
+    private static void assertHasRequiredProperties(JsonObject typeObject, Set<String> expectedRequireProperties) {
         var requiredProperties = new HashSet<Object>(typeObject.getJsonArray("required").getList());
         assertEquals(expectedRequireProperties, requiredProperties);
     }
@@ -122,6 +130,11 @@ public class ToolsSchemaCustomizerJakartaValidationTest extends McpServerTest {
         @Tool
         String noPojo(@Min(1) Integer age) {
             return "ko";
+        }
+
+        @Tool
+        String addProduct(@Valid Product product) {
+            return "yes";
         }
     }
 
