@@ -35,6 +35,7 @@ import io.quarkiverse.mcp.server.ToolFilter;
 import io.quarkiverse.mcp.server.ToolManager.ToolInfo;
 import io.quarkiverse.mcp.server.test.McpAssured;
 import io.quarkiverse.mcp.server.test.McpAssured.McpSseTestClient;
+import io.quarkiverse.mcp.server.test.McpAssured.McpStreamableTestClient;
 import io.quarkiverse.mcp.server.test.McpServerTest;
 import io.quarkus.test.QuarkusUnitTest;
 import io.vertx.core.http.HttpServerRequest;
@@ -52,7 +53,7 @@ public class FilterTest extends McpServerTest {
 
     @Test
     public void testToolFilter() {
-        McpSseTestClient client = McpAssured.newConnectedSseClient();
+        McpStreamableTestClient client = McpAssured.newConnectedStreamableClient();
         client.when()
                 .toolsList(page -> {
                     assertEquals(1, page.tools().size());
