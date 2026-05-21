@@ -39,7 +39,8 @@ public class TransportHintSkipSseTest extends McpServerTest {
 
     @RegisterExtension
     static final QuarkusUnitTest config = defaultConfig()
-            .withApplicationRoot(root -> root.addClasses(TransportHintSkipSseTest.class));
+            .withApplicationRoot(root -> root.addClasses(TransportHintSkipSseTest.class))
+            .overrideConfigKey("quarkus.mcp.server.http.streamable.lazy-sse-init", "false");
 
     @Inject
     ToolManager toolManager;
